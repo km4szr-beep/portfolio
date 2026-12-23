@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jason Loveday</title>
+  <meta name="description" content="Jason Loveday: retired Army aircraft mechanic and founder of Bohica Robotics in Asheville, NC. Robots, 3D design and printing, and local AI.">
+  <meta name="theme-color" content="#0a2928">
+  <!-- The site has its own day/night switch, so ask the Dark Reader extension not to recolor it. -->
+  <meta name="darkreader-lock">
+  <link rel="icon" href="./gear.svg" type="image/svg+xml">
+  <script>
+    // Apply saved day/night and text size before the page paints.
+    try {
+      if (localStorage.getItem('theme') === 'day') document.documentElement.dataset.theme = 'day'
+      const t = localStorage.getItem('text-size')
+      if (['1.15', '1.3', '1.5'].includes(t)) document.documentElement.style.setProperty('--t', t)
+    } catch { /* storage blocked: use the defaults */ }
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>
