@@ -14,7 +14,7 @@ export default function Controls() {
     const theme = night ? 'night' : 'day'
     root.dataset.theme = theme
     document.querySelector('meta[name=theme-color]').content = night ? '#0a2928' : '#f6ecd6'
-    save('theme', theme)
+    save('site-theme', theme)
   }, [night])
 
   useEffect(() => {

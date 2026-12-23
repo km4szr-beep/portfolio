@@ -20,6 +20,7 @@ function gearPath(teeth, root, tip) {
 const hole = r => `M${r} 0A${r} ${r} 0 1 0 ${-r} 0A${r} ${r} 0 1 0 ${r} 0Z`
 const RING = gearPath(72, 268, 283) + hole(252)
 const PINION = gearPath(18, 61, 76)
+const PUFFS = 60 // enough for full throttle
 
 export default function Engine() {
   const calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -32,6 +33,29 @@ export default function Engine() {
   useEffect(() => {
     const $ = s => [...svg.current.querySelectorAll(s)]
     const pistons = $('.piston'), fires = $('.fire'), rods = $('.rod')
+    const steam = $('.steam circle').map(el => ({ el, age: 1, life: 1 }))
+    const exhausted = cylinders.map(() => true)
+    let next = 0
+    // Each cylinder blows steam from its head as its exhaust stroke starts.
+    const vent = phi => {
+      for (let k = speed.current > 60 ? 3 : 6; k > 0; k--) { // thicker puffs at low rpm, where they are rarer
+        const p = steam[next++ % PUFFS], a = phi + (Math.random() - 0.5) * 0.16, v = 50 + Math.random() * 60
+        Object.assign(p, { age: 0, life: 1.5 + Math.random() * 0.9, x: 244 * Math.sin(a), y: -244 * Math.cos(a), vx: v * Math.sin(a), vy: -v * Math.cos(a) })
+      }
+    }
+    const drift = dt => steam.forEach(p => {
+      if (p.age >= p.life) return
+      p.age = Math.min(p.age + dt, p.life)
+      p.vx *= 1 - 1.4 * dt
+      p.vy += (-55 - p.vy) * 1.4 * dt
+      p.x += p.vx * dt
+      p.y += p.vy * dt
+      const f = p.age / p.life
+      p.el.setAttribute('cx', p.x.toFixed(1))
+      p.el.setAttribute('cy', p.y.toFixed(1))
+      p.el.setAttribute('r', (14 + 40 * f).toFixed(1))
+      p.el.setAttribute('opacity', (Math.min(f * 8, 1) * (1 - f) * 0.9).toFixed(2))
+    })
     const [crank] = $('.crank'), [ring] = $('.ring'), [pinion] = $('.pinion')
 
     const draw = () => {
@@ -47,6 +71,9 @@ export default function Engine() {
         rods[i].setAttribute('y2', -d * Math.cos(phi))
         // Angle since this cylinder last fired, over the 720-degree cycle.
         const since = (((a - (i % 2) * TAU) % (2 * TAU)) + 2 * TAU) % (2 * TAU)
+        const open = since >= Math.PI
+        if (open && !exhausted[i]) vent(phi)
+        exhausted[i] = open
         fires[i].setAttribute('opacity', since < Math.PI ? (1 - since / Math.PI).toFixed(2) : 0)
       })
       crank.setAttribute('transform', `rotate(${deg(t)})`)
@@ -64,6 +91,7 @@ export default function Engine() {
         angle.current = (angle.current + (dt * speed.current * TAU) / 60) % (TAU * 16)
         draw()
       }
+      drift(dt)
       frame = requestAnimationFrame(tick)
     }
     const watcher = new IntersectionObserver(([e]) => {
@@ -83,6 +111,7 @@ export default function Engine() {
           <linearGradient id="copper"><stop stopColor="#f0a077" /><stop offset=".5" stopColor="#c4633a" /><stop offset="1" stopColor="#7c3319" /></linearGradient>
           <linearGradient id="steel"><stop stopColor="#f6f1e3" /><stop offset=".5" stopColor="#b9bdb4" /><stop offset="1" stopColor="#6b7772" /></linearGradient>
           <radialGradient id="heat"><stop stopColor="#fff0b8" /><stop offset=".5" stopColor="#ff9a3d" /><stop offset="1" stopColor="#e2572b" /></radialGradient>
+          <radialGradient id="steam"><stop style={{ stopColor: 'var(--steam)' }} /><stop offset=".45" style={{ stopColor: 'var(--steam)' }} stopOpacity=".6" /><stop offset="1" style={{ stopColor: 'var(--steam)' }} stopOpacity="0" /></radialGradient>
         </defs>
         <circle r="262" fill="#0a2928" />
         <g className="ring"><path d={RING} fill="url(#brass)" fillRule="evenodd" stroke="#4a2d10" />
@@ -112,6 +141,7 @@ export default function Engine() {
           <path d="M-15 0L-13 -34A13 13 0 0 1 13 -34L15 0A15 15 0 0 1 -15 0Z" fill="url(#copper)" stroke="#4d1e0d" />
           <circle cy="-34" r="9" fill="url(#steel)" /><circle r="9" fill="url(#steel)" />
         </g>
+        <g className="steam">{Array.from({ length: PUFFS }, (_, i) => <circle key={i} fill="url(#steam)" opacity="0" />)}</g>
       </svg>
       <figcaption>
         <label htmlFor="throttle">Throttle</label>

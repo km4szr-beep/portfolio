@@ -59,6 +59,22 @@ export const web = [
   ['MySQL', 'Up next', 'Databases, so a site can store and recall what it’s told.'],
 ]
 
+// Web projects. An address without https:// is a page inside this site's public folder.
+export const sites = [
+  {
+    img: 'beans-place.webp', w: 1280, h: 853,
+    title: 'The Beans Place',
+    text: 'A coffee shop site built in React as class practice, with a cart, a coffee-finder quiz and a store map. The shop isn’t real, so nothing can be ordered.',
+    url: 'beans/index.html', code: 'https://github.com/km4szr-beep/beansPlace',
+  },
+  {
+    img: 'build-tracker.webp', w: 896, h: 597,
+    title: 'Duender Build Tracker',
+    text: 'A React to-do list with a real job: 101 tasks in 13 phases for turning two Ender 3 printers into one CoreXY machine. It saves progress in your browser.',
+    url: 'https://lovedayduender.netlify.app', code: 'https://github.com/km4szr-beep/todoList',
+  },
+]
+
 export const services = [
   ['3D design', 'Bring a sketch, a broken part or a rough measurement. You get a model that can actually be made, drawn in Fusion 360.'],
   ['3D printing', 'Prototypes, working parts and small production runs in PETG and other engineering plastics.'],

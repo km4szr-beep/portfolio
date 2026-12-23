@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Controls from './Controls.jsx'
 import Engine from './Engine.jsx'
-import { email, profiles, figures, jill, drawings, builds, web, services } from './content.js'
+import { email, profiles, figures, jill, drawings, builds, web, sites, services } from './content.js'
 
 const img = name => `${import.meta.env.BASE_URL}img/${name}`
 const filters = ['All', 'Built', 'In progress', 'Planning']
@@ -46,7 +46,7 @@ export default function App() {
     <>
       <a className="skip" href="#main">Skip to content</a>
       <header>
-        <a className="name" href="#top"><img src={`${import.meta.env.BASE_URL}gear.svg`} alt="" width="30" height="30" />Jason Loveday</a>
+        <a className="name" href="#top"><span className="vent"><i /><i /><i /><i /><img src={`${import.meta.env.BASE_URL}gear.svg`} alt="" width="30" height="30" /></span>Jason Loveday</a>
         <nav aria-label="Main"><a href="#jill">Jill</a><a href="#builds">Builds</a><a href="#web">Web</a><a href="#shop">Shop</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
         <Controls />
       </header>
@@ -100,6 +100,17 @@ export default function App() {
             </div>
             <ol className="stack">{web.map(([name, status, text]) => <li key={name}><h3>{name}</h3><span className="status" data-s={status}>{status}</span><p>{text}</p></li>)}</ol>
           </div>
+          <div className="plates">
+            {sites.map(s => (
+              <Plate key={s.title} src={s.img} w={s.w} h={s.h} alt={`Screenshot of ${s.title}`}>
+                <h3>{s.title}</h3>{s.text}
+                <span className="row">
+                  <a className="btn" href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${s.title}`}>Open it</a>
+                  <a className="btn line" href={s.code} target="_blank" rel="noopener noreferrer" aria-label={`Code for ${s.title} on GitHub`}>See the code</a>
+                </span>
+              </Plate>
+            ))}
+          </div>
         </section>
 
         <section className="band brass" id="shop">
@@ -129,20 +140,28 @@ export default function App() {
         </section>
 
         <section className="band leather" id="about">
-          <h2>The man behind the bench</h2>
-          <div className="cols">
-            <p>I grew up in Bellingham, Washington, and spent 24 years as an Army aircraft mechanic. That work teaches you to follow the book, check it twice and sign your name only to what you’d fly on.</p>
-            <p>These days I homeschool my two sons, and a fair amount of school happens around an engine or a robot. I’m a Christian. Faith and family decide which projects are worth the time.</p>
-            <p>Off the bench I’m on the ham radio bands, pointing a camera at the night sky or learning to fish from a kayak. Science fiction explains more of my project list than I’d like to admit.</p>
+          <div className="split portrait">
+            <div className="frame"><img src={img('jason-portrait.webp')} width="864" height="1152" alt="Jason Loveday in a steampunk workshop, wearing a leather top hat, brass goggles and a leather vest, with an airship outside the window" loading="lazy" /></div>
+            <div>
+              <h2>The man behind the bench</h2>
+              <p>I grew up in Bellingham, Washington, and spent 24 years as an Army aircraft mechanic. That work teaches you to follow the book, check it twice and sign your name only to what you’d fly on.</p>
+              <p>These days I homeschool my two sons, and a fair amount of school happens around an engine or a robot. I’m a Christian. Faith and family decide which projects are worth the time.</p>
+              <p>Off the bench I’m on the ham radio bands, pointing a camera at the night sky or learning to fish from a kayak. Science fiction explains more of my project list than I’d like to admit.</p>
+            </div>
           </div>
         </section>
 
-        <section className="band contact" id="contact">
-          <h2>Got something that needs building?</h2>
-          <p className="lead">Send a sketch, a photo or a half-formed idea.</p>
-          {email
-            ? <><a className="mail" href={`mailto:${email}`}>{email}</a><CopyEmail /></>
-            : <p>Shop email coming soon.</p>}
+        <section className="band" id="contact">
+          <div className="split">
+            <div>
+              <h2>Got something that needs building?</h2>
+              <p className="lead">Send a sketch, a photo or a half-formed idea.</p>
+              {email
+                ? <><a className="mail" href={`mailto:${email}`}>{email}</a><CopyEmail /></>
+                : <p>Shop email coming soon.</p>}
+            </div>
+            <div className="frame"><img src={img('workshop-chimp.webp')} width="864" height="1152" alt="A chimpanzee in brass goggles and a leather apron hammering together a small clockwork robot at a steampunk workbench" loading="lazy" /></div>
+          </div>
         </section>
       </main>
       <footer><span>Jason Loveday, Bohica Robotics</span><span>Asheville, North Carolina</span>{profiles.filter(([, url]) => url).map(([name, url]) => <a key={name} href={url} target="_blank" rel="noopener noreferrer">{name}</a>)}<a href="#top">Back to top</a></footer>
